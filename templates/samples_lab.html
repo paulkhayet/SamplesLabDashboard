@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Samples Lab – Manual Tickets</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="page-head">
+        <div>
+          <h1>Manual Tickets Dashboard</h1>
+          <p class="section-hint">
+            Track ticket details and day-by-day progress in one place.
+          </p>
+        </div>
+      </header>
+
+      <div class="tabs">
+        <button class="tab active" data-tab-target="tickets">Tickets</button>
+        <button class="tab" data-tab-target="progress">Daily Progress</button>
+      </div>
+
+      <section class="tab-panel active" id="tab-tickets">
+        <div class="card card--header">
+          <div>
+            <h3>Ticket Inventory</h3>
+            <p class="section-hint">
+              Create or edit tickets that need manual tracking.
+            </p>
+          </div>
+          <div class="tab-actions">
+            <button class="btn primary" id="newTicketBtn">New Ticket</button>
+            <button class="btn" id="refreshBtn">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card collapsible open" id="labCard">
+          <button
+            class="collapsible__header"
+            type="button"
+            id="labToggle"
+            aria-expanded="true"
+          >
+            <div>
+              <h3>Lab Requests</h3>
+              <p class="section-hint small">
+                Tickets with type "Lab Request".
+              </p>
+            </div>
+            <span class="collapsible__chevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="collapsible__body" id="labBody">
+            <table class="table" id="labTable">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Total Drives</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card collapsible open" id="driveCard">
+          <button
+            class="collapsible__header"
+            type="button"
+            id="driveToggle"
+            aria-expanded="true"
+          >
+            <div>
+              <h3>Drive Update Requests</h3>
+              <p class="section-hint small">
+                Default bucket for all other ticket types.
+              </p>
+            </div>
+            <span class="collapsible__chevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="collapsible__body" id="driveBody">
+            <table class="table" id="driveTable">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Total Drives</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card collapsible" id="archivedCard">
+          <button
+            class="collapsible__header"
+            type="button"
+            id="archivedToggle"
+            aria-expanded="false"
+          >
+            <div>
+              <h3>Archived Tickets</h3>
+              <p class="section-hint small">
+                Closed or done tickets stay here for reference.
+              </p>
+            </div>
+            <span class="collapsible__chevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="collapsible__body" id="archivedBody">
+            <table class="table" id="archivedTable">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Total Drives</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-progress">
+        <div class="card card--header">
+          <div>
+            <h3>Lab Activity Summary</h3>
+            <p class="section-hint">
+              Capture how many drives were updated or relabeled for active
+              tickets.
+            </p>
+          </div>
+          <div class="tab-actions">
+            <button class="btn primary" id="pg_add_entry">Add Entry</button>
+            <button class="btn" id="pg_refresh">Refresh List</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <label>Ticket Filter</label>
+              <input id="pg_filter_ticket" placeholder="NCT-1234" />
+            </div>
+            <div>
+              <label>From</label>
+              <input id="pg_filter_from" type="date" />
+            </div>
+            <div>
+              <label>To</label>
+              <input id="pg_filter_to" type="date" />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button class="btn" id="pg_clear_filters">Clear Filters</button>
+            </div>
+          </div>
+          <table class="table" id="pg_table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Ticket</th>
+                <th>Updated</th>
+                <th>Relabeled</th>
+                <th>Worker</th>
+                <th>Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card" id="progressChartCard">
+          <div class="card--header">
+            <div>
+              <h3>Daily Progress Trend</h3>
+              <p class="section-hint">
+                Visualize drives updated and relabeled per day.
+              </p>
+            </div>
+            <div class="tab-actions" style="flex-wrap: nowrap; gap: 12px">
+              <div
+                class="row"
+                style="
+                  gap: 8px;
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  width: auto;
+                  min-width: 260px;
+                "
+              >
+                <div>
+                  <label>From</label>
+                  <input id="chart_from" type="date" />
+                </div>
+                <div>
+                  <label>To</label>
+                  <input id="chart_to" type="date" />
+                </div>
+                <div style="align-self: end">
+                  <button class="btn" id="chart_refresh">Refresh Chart</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="progressChart" height="320"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal" id="ticketModal" aria-hidden="true">
+      <div class="modal__overlay" data-close-modal="ticketModal"></div>
+      <div class="modal__dialog">
+        <div class="modal__header">
+          <h3 id="ticketModalTitle">New Ticket</h3>
+          <button class="modal__close" data-close-modal="ticketModal">
+            &times;
+          </button>
+        </div>
+        <form id="ticketForm">
+          <div class="row">
+            <div>
+              <label>Ticket Number *</label>
+              <input
+                id="ticket_number"
+                name="ticket_number"
+                required
+                placeholder="NCT-1234"
+              />
+            </div>
+            <div>
+              <label>Reporter</label>
+              <input id="reporter" name="reporter" />
+            </div>
+            <div>
+              <label>Assignee</label>
+              <input id="assignee" name="assignee" />
+            </div>
+            <div>
+              <label>Parent Link</label>
+              <input id="parent_link" name="parent_link" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Status</label>
+              <input
+                id="status"
+                name="status"
+                placeholder="Open / In Progress / Done"
+              />
+            </div>
+            <div>
+              <label>Type</label>
+              <input
+                id="type"
+                name="type"
+                placeholder="Task / Bug / Story"
+              />
+            </div>
+            <div>
+              <label>Priority</label>
+              <input
+                id="priority"
+                name="priority"
+                placeholder="Low / Medium / High"
+              />
+            </div>
+            <div>
+              <label>Total Drive Count</label>
+              <input
+                id="total_drive_count"
+                name="total_drive_count"
+                type="number"
+              />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Ticket Weight</label>
+              <input
+                id="ticket_weight"
+                name="ticket_weight"
+                type="number"
+                step="0.01"
+              />
+            </div>
+            <div>
+              <label>Drives Relabeled</label>
+              <input
+                id="drives_relabeled"
+                name="drives_relabeled"
+                type="number"
+              />
+            </div>
+            <div>
+              <label>Raw JSON (optional)</label>
+              <input
+                id="raw_json"
+                name="raw_json"
+                placeholder='{"example": true}'
+              />
+            </div>
+          </div>
+
+          <div class="checkbox-stack">
+            <label class="checkbox-label-inline">
+              <input type="checkbox" id="fw_required" name="fw_required" />
+              FW
+            </label>
+            <label class="checkbox-label-inline">
+              <input type="checkbox" id="ls_required" name="ls_required" />
+              LS
+            </label>
+            <label class="checkbox-label-inline">
+              <input type="checkbox" id="vpd_required" name="vpd_required" />
+              VPD
+            </label>
+            <label class="checkbox-label-inline">
+              <input
+                type="checkbox"
+                id="label_change_required"
+                name="label_change_required"
+              />
+              Label&nbsp;Change
+            </label>
+          </div>
+
+          <div class="row-2" style="margin-top: 10px">
+            <div>
+              <label>Description</label>
+              <textarea
+                id="description"
+                name="description"
+                rows="3"
+                placeholder="Notes..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="modal__actions">
+            <button type="submit" class="btn primary" id="ticketSubmitBtn">
+              Save Ticket
+            </button>
+            <button type="button" class="btn" data-close-modal="ticketModal">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Daily Progress Modal -->
+    <div class="modal" id="progressModal" aria-hidden="true">
+      <div class="modal__overlay" data-close-modal="progressModal"></div>
+      <div class="modal__dialog">
+        <div class="modal__header">
+          <h3 id="progressModalTitle">Add Daily Entry</h3>
+          <button class="modal__close" data-close-modal="progressModal">
+            &times;
+          </button>
+        </div>
+        <form id="progressForm">
+          <div class="row">
+            <div>
+              <label>Ticket *</label>
+              <div class="ticket-select">
+                <input id="pg_ticket_search" placeholder="Search tickets..." autocomplete="off" />
+                <select id="pg_ticket_select" size="6"></select>
+              </div>
+              <p class="small muted" id="pg_ticket_selected_label">Select a ticket to log work.</p>
+            </div>
+            <div>
+              <label>Work Date *</label>
+              <input id="pg_work_date" type="date" />
+            </div>
+            <div>
+              <label>Drives Updated</label>
+              <input id="pg_drives_updated" type="number" min="0" />
+            </div>
+            <div>
+              <label>Drives Relabeled</label>
+              <input id="pg_drives_relabeled" type="number" min="0" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Worker</label>
+              <input id="pg_worker" placeholder="paul" />
+            </div>
+            <div class="row-2">
+              <label>Note</label>
+              <textarea id="pg_note" rows="2"></textarea>
+            </div>
+          </div>
+          <p class="small muted">
+            Ticket number and work date lock after saving; editing keeps them
+            read-only.
+          </p>
+          <div class="modal__actions">
+            <button type="submit" class="btn primary" id="progressSubmitBtn">
+              Save Entry
+            </button>
+            <button type="button" class="btn" data-close-modal="progressModal">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const apiBase = "/samples_lab/api";
+      const archivedStatuses = [
+        "done",
+        "closed",
+        "resolved",
+        "archived",
+        "cancelled",
+        "canceled",
+      ];
+      let editingTicketId = null;
+      let editingProgressKey = null;
+      let progressChart = null;
+      let ticketOptions = [];
+
+      function toBool(val) {
+        if (val === "true" || val === true) return true;
+        if (val === "false" || val === false) return false;
+        return null;
+      }
+      function parseJSONMaybe(text) {
+        try {
+          return JSON.parse(text);
+        } catch {
+          return text;
+        }
+      }
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function val(sel) {
+        const el = document.querySelector(sel);
+        return el ? el.value : "";
+      }
+      function setVal(sel, value) {
+        const el = document.querySelector(sel);
+        if (el) {
+          el.value = value ?? "";
+        }
+      }
+      function isArchivedStatus(status) {
+        if (!status) return false;
+        return archivedStatuses.includes(String(status).trim().toLowerCase());
+      }
+      function todaysDate() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function bindCollapsible(toggleSelector, cardSelector) {
+        const toggle = document.querySelector(toggleSelector);
+        const card = document.querySelector(cardSelector);
+        if (!toggle || !card) return;
+        toggle.addEventListener("click", () => {
+          if (card.classList.contains("hidden")) return;
+          const nextState = !card.classList.contains("open");
+          card.classList.toggle("open", nextState);
+          toggle.setAttribute("aria-expanded", String(nextState));
+        });
+      }
+
+      function updateCollapsibleAria(cardSelector, toggleSelector) {
+        const card = document.querySelector(cardSelector);
+        const toggle = document.querySelector(toggleSelector);
+        if (!card || !toggle) return;
+        const expanded = card.classList.contains("open") && !card.classList.contains("hidden");
+        toggle.setAttribute("aria-expanded", String(expanded));
+      }
+
+      function setCollapsibleVisibility(cardSelector, toggleSelector, isHidden) {
+        const card = document.querySelector(cardSelector);
+        if (!card) return;
+        card.classList.toggle("hidden", isHidden);
+        if (isHidden) {
+          card.classList.remove("open");
+        }
+        updateCollapsibleAria(cardSelector, toggleSelector);
+      }
+
+      function updateTicketSelectedLabel() {
+        const label = document.querySelector("#pg_ticket_selected_label");
+        const select = document.querySelector("#pg_ticket_select");
+        if (!label || !select) return;
+        const ticket = ticketOptions.find((t) => t.ticket_number === select.value);
+        if (ticket) {
+          const parts = [
+            ticket.ticket_number,
+            ticket.status ? `(${ticket.status})` : null,
+            ticket.type ? `[${ticket.type}]` : null,
+            ticket.assignee ? `- ${ticket.assignee}` : null,
+          ].filter(Boolean);
+          label.textContent = `Selected: ${parts.join(" ")}`;
+        } else {
+          label.textContent = "Select a ticket to log work.";
+        }
+      }
+
+      function renderTicketSelect(selectedTicket = null) {
+        const select = document.querySelector("#pg_ticket_select");
+        const searchInput = document.querySelector("#pg_ticket_search");
+        if (!select) return;
+        const filter = (searchInput?.value || "").trim().toLowerCase();
+        const filtered = ticketOptions.filter((t) => {
+          const haystack = `${t.ticket_number} ${t.status || ""} ${t.type || ""} ${t.assignee || ""} ${t.reporter || ""}`.toLowerCase();
+          return !filter || haystack.includes(filter);
+        });
+        select.innerHTML = "";
+        if (!filtered.length) {
+          const opt = document.createElement("option");
+          opt.disabled = true;
+          opt.value = "";
+          opt.textContent = "No tickets match search";
+          select.appendChild(opt);
+          select.value = "";
+          updateTicketSelectedLabel();
+          return;
+        }
+        filtered.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t.ticket_number;
+          const detailParts = [];
+          if (t.status) detailParts.push(t.status);
+          if (t.type) detailParts.push(t.type);
+          const detail = detailParts.length ? ` — ${detailParts.join(" / ")}` : "";
+          opt.textContent = `${t.ticket_number}${detail}`;
+          select.appendChild(opt);
+        });
+        const target =
+          selectedTicket && filtered.some((t) => t.ticket_number === selectedTicket)
+            ? selectedTicket
+            : filtered[0].ticket_number;
+        select.value = target;
+        updateTicketSelectedLabel();
+      }
+
+      function setDefaultChartRange() {
+        const to = todaysDate();
+        const fromDate = new Date();
+        fromDate.setDate(fromDate.getDate() - 14);
+        const from = fromDate.toISOString().slice(0, 10);
+        setVal("#chart_from", from);
+        setVal("#chart_to", to);
+      }
+      function showModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+      }
+      function hideModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        if (!document.querySelector(".modal.open")) {
+          document.body.classList.remove("modal-open");
+        }
+      }
+
+      function ticketFormData() {
+        return {
+          ticket_number: document.querySelector("#ticket_number").value.trim(),
+          reporter: document.querySelector("#reporter").value.trim() || null,
+          assignee: document.querySelector("#assignee").value.trim() || null,
+          parent_link:
+            document.querySelector("#parent_link").value.trim() || null,
+          status: document.querySelector("#status").value.trim() || null,
+          type: document.querySelector("#type").value.trim() || null,
+          priority: document.querySelector("#priority").value.trim() || null,
+          total_drive_count: document.querySelector("#total_drive_count").value
+            ? parseInt(document.querySelector("#total_drive_count").value, 10)
+            : null,
+          label_change_required: document.querySelector("#label_change_required")
+            .checked
+            ? true
+            : false,
+          fw_required: document.querySelector("#fw_required").checked ? true : false,
+          ls_required: document.querySelector("#ls_required").checked ? true : false,
+          vpd_required: document.querySelector("#vpd_required").checked ? true : false,
+          ticket_weight: document.querySelector("#ticket_weight").value
+            ? parseFloat(document.querySelector("#ticket_weight").value)
+            : null,
+          drives_relabeled: document.querySelector("#drives_relabeled").value
+            ? parseInt(document.querySelector("#drives_relabeled").value, 10)
+            : null,
+          description:
+            document.querySelector("#description").value.trim() || null,
+          raw_json: parseJSONMaybe(
+            document.querySelector("#raw_json").value.trim() || ""
+          ),
+        };
+      }
+      function buildTicketRow(ticket) {
+        const tr = document.createElement("tr");
+        const rawDescription = ticket.description || "";
+        const maxChars = 800;
+        const truncated =
+          rawDescription.length > maxChars
+            ? `${rawDescription.slice(0, maxChars)}…`
+            : rawDescription;
+        const descHtml = truncated
+          ? `<div class="ticket-note">${escapeHtml(truncated).replace(/\n/g, "<br>")}</div>`
+          : "";
+        tr.innerHTML = `
+          <td class="mono">${ticket.ticket_number}</td>
+          <td>${ticket.status ?? ""}</td>
+          <td>${ticket.priority ?? ""}</td>
+          <td>${ticket.total_drive_count ?? ""}</td>
+          <td>${descHtml}</td>
+          <td>
+            <div class="table-actions">
+              <button class="btn btn-ghost btn-sm" data-act="edit">Edit</button>
+              <button class="btn btn-ghost btn-sm danger" data-act="delete">Delete</button>
+            </div>
+          </td>
+        `;
+        tr.querySelector('[data-act="edit"]').addEventListener("click", () =>
+          openTicketModal(ticket)
+        );
+        tr.querySelector('[data-act="delete"]').addEventListener(
+          "click",
+          async () => {
+            if (!confirm(`Delete ${ticket.ticket_number}?`)) return;
+            const r = await fetch(
+              `${apiBase}/tickets/${encodeURIComponent(ticket.ticket_number)}`,
+              { method: "DELETE" }
+            );
+            if (r.ok) {
+              refreshTickets();
+            } else {
+              alert("Delete failed");
+            }
+          }
+        );
+        return tr;
+      }
+
+      function populateTicketForm(ticket = {}) {
+        setVal("#ticket_number", ticket.ticket_number || "");
+        setVal("#reporter", ticket.reporter || "");
+        setVal("#assignee", ticket.assignee || "");
+        setVal("#parent_link", ticket.parent_link || "");
+        setVal("#status", ticket.status || "");
+        setVal("#type", ticket.type || "");
+        setVal("#priority", ticket.priority || "");
+        setVal("#total_drive_count", ticket.total_drive_count ?? "");
+        const labelCheckbox = document.querySelector("#label_change_required");
+        if (labelCheckbox) {
+          labelCheckbox.checked = !!ticket.label_change_required;
+        }
+        const fwCheckbox = document.querySelector("#fw_required");
+        if (fwCheckbox) fwCheckbox.checked = !!ticket.fw_required;
+        const lsCheckbox = document.querySelector("#ls_required");
+        if (lsCheckbox) lsCheckbox.checked = !!ticket.ls_required;
+        const vpdCheckbox = document.querySelector("#vpd_required");
+        if (vpdCheckbox) vpdCheckbox.checked = !!ticket.vpd_required;
+        setVal(
+          "#ticket_weight",
+          ticket.ticket_weight === null || ticket.ticket_weight === undefined
+            ? ""
+            : ticket.ticket_weight
+        );
+        setVal("#drives_relabeled", ticket.drives_relabeled ?? "");
+        setVal("#description", ticket.description || "");
+        setVal("#raw_json", ticket.raw_json || "");
+      }
+      function openTicketModal(ticket = null) {
+        editingTicketId = ticket ? ticket.ticket_number : null;
+        populateTicketForm(ticket || {});
+        document.querySelector("#ticketModalTitle").textContent =
+          editingTicketId ? `Edit ${editingTicketId}` : "New Ticket";
+        document.querySelector("#ticketSubmitBtn").textContent = editingTicketId
+          ? "Save Changes"
+          : "Create Ticket";
+        showModal("ticketModal");
+      }
+      function closeTicketModal() {
+        editingTicketId = null;
+        populateTicketForm({});
+        hideModal("ticketModal");
+      }
+
+      function populateProgressForm(entry = {}) {
+        const searchInput = document.querySelector("#pg_ticket_search");
+        if (searchInput) searchInput.value = "";
+        renderTicketSelect(entry.ticket_number || null);
+        setVal("#pg_work_date", entry.work_date || todaysDate());
+        setVal("#pg_drives_updated", entry.drives_updated ?? "");
+        setVal("#pg_drives_relabeled", entry.drives_relabeled ?? "");
+        setVal("#pg_worker", entry.worker || "");
+        setVal("#pg_note", entry.note || "");
+      }
+      function openProgressModal(entry = null) {
+        editingProgressKey = entry
+          ? { ticket_number: entry.ticket_number, work_date: entry.work_date }
+          : null;
+        if (ticketOptions.length === 0) {
+          alert("No tickets available. Create a ticket first.");
+          return;
+        }
+        populateProgressForm(entry || {});
+        const ticketSelect = document.querySelector("#pg_ticket_select");
+        const ticketSearch = document.querySelector("#pg_ticket_search");
+        const dateInput = document.querySelector("#pg_work_date");
+        const editing = Boolean(editingProgressKey);
+        if (ticketSelect) ticketSelect.disabled = editing;
+        if (ticketSearch) ticketSearch.disabled = editing;
+        dateInput.disabled = editing;
+        document.querySelector("#progressModalTitle").textContent = editing
+          ? `Edit ${entry.ticket_number} – ${entry.work_date}`
+          : "Add Daily Entry";
+        document.querySelector("#progressSubmitBtn").textContent = editing
+          ? "Save Changes"
+          : "Save Entry";
+        showModal("progressModal");
+      }
+      function closeProgressModal() {
+        editingProgressKey = null;
+        const ticketSelect = document.querySelector("#pg_ticket_select");
+        const ticketSearch = document.querySelector("#pg_ticket_search");
+        const dateInput = document.querySelector("#pg_work_date");
+        if (ticketSelect) ticketSelect.disabled = false;
+        if (ticketSearch) ticketSearch.disabled = false;
+        dateInput.disabled = false;
+        populateProgressForm({ work_date: todaysDate() });
+        hideModal("progressModal");
+      }
+
+      async function refreshTickets() {
+        const res = await fetch(`${apiBase}/tickets`);
+        if (!res.ok) {
+          alert("Failed to load tickets");
+          return;
+        }
+        const data = await res.json();
+        ticketOptions = data;
+        const labBody = document.querySelector("#labTable tbody");
+        const driveBody = document.querySelector("#driveTable tbody");
+        const archivedBody = document.querySelector("#archivedTable tbody");
+        if (labBody) labBody.innerHTML = "";
+        if (driveBody) driveBody.innerHTML = "";
+        if (archivedBody) archivedBody.innerHTML = "";
+        let archivedCount = 0;
+        let labCount = 0;
+        let driveCount = 0;
+
+        data.forEach((t) => {
+          const row = buildTicketRow(t);
+          if (isArchivedStatus(t.status) && archivedBody) {
+            archivedBody.appendChild(row);
+            archivedCount += 1;
+          } else if (labBody && driveBody) {
+            const typeValue = (t.type || "").trim().toLowerCase();
+            if (typeValue === "lab request") {
+              labBody.appendChild(row);
+              labCount += 1;
+            } else {
+              driveBody.appendChild(row);
+              driveCount += 1;
+            }
+          }
+        });
+
+        updateCollapsibleAria("#labCard", "#labToggle");
+        updateCollapsibleAria("#driveCard", "#driveToggle");
+        setCollapsibleVisibility("#archivedCard", "#archivedToggle", archivedCount === 0);
+        const currentTicket = document.querySelector("#pg_ticket_select")?.value || null;
+        renderTicketSelect(currentTicket);
+      }
+
+      async function refreshProgressChart() {
+        const canvas = document.getElementById("progressChart");
+        if (!canvas) return;
+        const from = document.querySelector("#chart_from")?.value;
+        const to = document.querySelector("#chart_to")?.value;
+        const url = new URL(
+          `${apiBase}/progress/daily_summary`,
+          window.location.origin
+        );
+        if (from) url.searchParams.set("from", from);
+        if (to) url.searchParams.set("to", to);
+        const res = await fetch(url);
+        if (!res.ok) {
+          alert("Failed to load chart data");
+          return;
+        }
+        const rows = await res.json();
+        const ordered = rows
+          .slice()
+          .sort(
+            (a, b) =>
+              new Date(a.work_date).getTime() - new Date(b.work_date).getTime()
+          );
+        const labels = ordered.map((r) => r.work_date);
+        const drivesUpdated = ordered.map((r) => r.total_drives_updated ?? 0);
+        const drivesRelabeled = ordered.map(
+          (r) => r.total_drives_relabeled ?? 0
+        );
+        if (!labels.length) {
+          if (progressChart) {
+            progressChart.destroy();
+            progressChart = null;
+          }
+          return;
+        }
+        const ctx = canvas.getContext("2d");
+        if (progressChart) {
+          progressChart.destroy();
+        }
+        progressChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Drives Updated",
+                data: drivesUpdated,
+                borderColor: "#6658f6",
+                backgroundColor: "rgba(102,88,246,0.15)",
+                tension: 0.3,
+                fill: true,
+                borderWidth: 2,
+                pointRadius: 3,
+              },
+              {
+                label: "Drives Relabeled",
+                data: drivesRelabeled,
+                borderColor: "#ff7752",
+                backgroundColor: "rgba(255,119,82,0.15)",
+                tension: 0.3,
+                fill: true,
+                borderWidth: 2,
+                pointRadius: 3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                title: { display: true, text: "Drives" },
+              },
+              x: {
+                title: { display: true, text: "Work Date" },
+              },
+            },
+            plugins: {
+              legend: {
+                position: "bottom",
+              },
+              tooltip: {
+                mode: "index",
+                intersect: false,
+              },
+            },
+          },
+        });
+      }
+
+      async function loadProgressEntries() {
+        const params = new URLSearchParams();
+        const ticketFilter = document
+          .querySelector("#pg_filter_ticket")
+          .value.trim();
+        const from = document.querySelector("#pg_filter_from").value;
+        const to = document.querySelector("#pg_filter_to").value;
+        if (ticketFilter) params.set("ticket", ticketFilter);
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        const qs = params.toString();
+        const res = await fetch(`${apiBase}/progress${qs ? `?${qs}` : ""}`);
+        if (!res.ok) {
+          alert("Failed to load progress entries");
+          return;
+        }
+        const rows = await res.json();
+        const tbody = document.querySelector("#pg_table tbody");
+        tbody.innerHTML = "";
+        rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${r.work_date}</td>
+            <td class="mono">${r.ticket_number}</td>
+            <td>${r.drives_updated ?? 0}</td>
+            <td>${r.drives_relabeled ?? 0}</td>
+            <td>${r.worker ?? ""}</td>
+            <td>${r.note ?? ""}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-ghost btn-sm" data-edit>Edit</button>
+                <button class="btn btn-ghost btn-sm danger" data-delete>Delete</button>
+              </div>
+            </td>
+          `;
+          tr.querySelector("[data-edit]").addEventListener("click", () =>
+            openProgressModal(r)
+          );
+          tr.querySelector("[data-delete]").addEventListener("click", () =>
+            deleteProgressEntry(r.ticket_number, r.work_date)
+          );
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function deleteProgressEntry(ticketNumber, workDate) {
+        if (!confirm(`Delete ${ticketNumber} on ${workDate}?`)) return;
+        const res = await fetch(
+          `${apiBase}/progress/${encodeURIComponent(ticketNumber)}/${workDate}`,
+          { method: "DELETE" }
+        );
+        if (!res.ok) {
+          alert("Delete failed");
+          return;
+        }
+        await loadProgressEntries();
+        await refreshProgressChart();
+      }
+
+      async function saveProgressEntry(e) {
+        e.preventDefault();
+        const ticketSelect = document.querySelector("#pg_ticket_select");
+        const workDate = document.querySelector("#pg_work_date").value;
+        const selectedTicket = ticketSelect ? ticketSelect.value : "";
+        const ticket = editingProgressKey
+          ? editingProgressKey.ticket_number
+          : selectedTicket;
+        if (!ticket || !workDate) {
+          alert("Ticket and Work Date are required");
+          return;
+        }
+        const payload = {
+          drives_updated: parseInt(
+            document.querySelector("#pg_drives_updated").value || "0",
+            10
+          ),
+          drives_relabeled: parseInt(
+            document.querySelector("#pg_drives_relabeled").value || "0",
+            10
+          ),
+          note: document.querySelector("#pg_note").value || null,
+          worker: document.querySelector("#pg_worker").value || null,
+        };
+        const targetTicket = editingProgressKey
+          ? editingProgressKey.ticket_number
+          : ticket;
+        const targetDate = editingProgressKey
+          ? editingProgressKey.work_date
+          : workDate;
+        const res = await fetch(
+          `${apiBase}/progress/${encodeURIComponent(
+            targetTicket
+          )}/${targetDate}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          }
+        );
+        if (!res.ok) {
+          const msg = await res.text();
+          alert(`Save failed: ${msg}`);
+          return;
+        }
+        closeProgressModal();
+        await loadProgressEntries();
+        await refreshProgressChart();
+      }
+
+      async function saveTicket(e) {
+        e.preventDefault();
+        const data = ticketFormData();
+        if (!data.ticket_number) {
+          alert("Ticket number is required");
+          return;
+        }
+        let res;
+        if (editingTicketId) {
+          res = await fetch(
+            `${apiBase}/tickets/${encodeURIComponent(editingTicketId)}`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }
+          );
+        } else {
+          res = await fetch(`${apiBase}/tickets`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+        }
+        if (!res.ok) {
+          const msg = await res.text();
+          alert(`Save failed: ${msg}`);
+          return;
+        }
+        closeTicketModal();
+        refreshTickets();
+      }
+
+      function clearProgressFilters() {
+        setVal("#pg_filter_ticket", "");
+        setVal("#pg_filter_from", "");
+        setVal("#pg_filter_to", "");
+      }
+
+      function setupTabs() {
+        const tabs = document.querySelectorAll(".tab");
+        const panels = document.querySelectorAll(".tab-panel");
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const target = tab.dataset.tabTarget;
+            tabs.forEach((t) => t.classList.toggle("active", t === tab));
+            panels.forEach((panel) =>
+              panel.classList.toggle("active", panel.id === `tab-${target}`)
+            );
+          });
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        setupTabs();
+        refreshTickets();
+        loadProgressEntries();
+        populateProgressForm({ work_date: todaysDate() });
+        setDefaultChartRange();
+        refreshProgressChart();
+
+        document
+          .querySelector("#ticketForm")
+          .addEventListener("submit", saveTicket);
+        document
+          .querySelector("#progressForm")
+          .addEventListener("submit", saveProgressEntry);
+
+        document.querySelectorAll("[data-close-modal]").forEach((el) =>
+          el.addEventListener("click", () => {
+            const target = el.dataset.closeModal;
+            if (target === "ticketModal") closeTicketModal();
+            if (target === "progressModal") closeProgressModal();
+          })
+        );
+        document
+          .querySelector("#newTicketBtn")
+          .addEventListener("click", () => openTicketModal());
+        document
+          .querySelector("#pg_add_entry")
+          .addEventListener("click", () => openProgressModal());
+        document
+          .querySelector("#refreshBtn")
+          .addEventListener("click", refreshTickets);
+        document
+          .querySelector("#pg_refresh")
+          .addEventListener("click", loadProgressEntries);
+        document
+          .querySelector("#pg_clear_filters")
+          .addEventListener("click", () => {
+            clearProgressFilters();
+            loadProgressEntries();
+          });
+        const chartRefreshBtn = document.querySelector("#chart_refresh");
+        if (chartRefreshBtn) {
+          chartRefreshBtn.addEventListener("click", refreshProgressChart);
+        }
+
+        const ticketSearchInput = document.querySelector("#pg_ticket_search");
+        if (ticketSearchInput) {
+          ticketSearchInput.addEventListener("input", () => {
+            const current = document.querySelector("#pg_ticket_select")?.value || null;
+            renderTicketSelect(current);
+          });
+        }
+        const ticketSelectEl = document.querySelector("#pg_ticket_select");
+        if (ticketSelectEl) {
+          ticketSelectEl.addEventListener("change", updateTicketSelectedLabel);
+        }
+
+        [
+          ["#labToggle", "#labCard"],
+          ["#driveToggle", "#driveCard"],
+          ["#archivedToggle", "#archivedCard"],
+        ].forEach(([toggleSel, cardSel]) => bindCollapsible(toggleSel, cardSel));
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (
+              document.getElementById("ticketModal").classList.contains("open")
+            ) {
+              closeTicketModal();
+            }
+            if (
+              document
+                .getElementById("progressModal")
+                .classList.contains("open")
+            ) {
+              closeProgressModal();
+            }
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
